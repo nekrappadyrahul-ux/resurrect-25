@@ -1,0 +1,6 @@
+{
+  "name": "RKI — Rapid Knowledge Internalization",
+  "description": "Lightweight 3D-enhanced AI document understanding and knowledge internalization platform with hierarchical summarization, interactive knowledge graphs, and document-grounded chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

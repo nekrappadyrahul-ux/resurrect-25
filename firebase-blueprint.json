@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and RKI workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 320 },
+        "displayName": { "type": "string", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "defaultDepth": { "type": "string", "enum": ["beginner", "intermediate", "deep"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "theme", "defaultDepth", "createdAt", "updatedAt"]
+    },
+    "KnowledgeDocument": {
+      "title": "KnowledgeDocument",
+      "description": "Uploaded document metadata and extracted text owned by a single user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "fileType": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "fileSize": { "type": "integer" },
+        "pageCount": { "type": "integer" },
+        "wordCount": { "type": "integer" },
+        "processingStatus": { "type": "string", "enum": ["completed", "failed", "processing"] },
+        "summaryStatus": { "type": "string", "enum": ["ready", "none", "error"] },
+        "extractedText": { "type": "string", "maxLength": 550000 },
+        "pagesSummary": { "type": "string", "maxLength": 150000 },
+        "lastSummaryMode": { "type": "string", "enum": ["beginner", "intermediate", "deep"] },
+        "errorMessage": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "fileName",
+        "fileType",
+        "fileSize",
+        "pageCount",
+        "wordCount",
+        "processingStatus",
+        "summaryStatus",
+        "extractedText",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AnalysisSession": {
+      "title": "AnalysisSession",
+      "description": "Persistent document analysis session including summary, concepts, graphical insights, knowledge graph, and grounded chat messages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "documentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "documentName": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "summaryMode": { "type": "string", "enum": ["beginner", "intermediate", "deep"] },
+        "status": { "type": "string", "enum": ["completed", "error", "processing"] },
+        "payloadJson": { "type": "string", "maxLength": 700000 },
+        "chatMessagesJson": { "type": "string", "maxLength": 150000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastAccessedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "documentId",
+        "documentName",
+        "summaryMode",
+        "status",
+        "payloadJson",
+        "chatMessagesJson",
+        "createdAt",
+        "lastAccessedAt"
+      ]
+    },
+    "SavedKnowledgeItem": {
+      "title": "SavedKnowledgeItem",
+      "description": "User-bookmarked summaries, concepts, notes, flashcards, and key passages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemType": { "type": "string", "enum": ["summary", "concept", "note", "flashcard", "passage"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 40000 },
+        "sourceDocName": { "type": "string", "maxLength": 260 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "pageRef": { "type": "string", "maxLength": 64 },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "itemType", "title", "content", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and workspace preferences, accessible only to the owning verified user."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/KnowledgeDocument" },
+      "description": "User-owned uploaded documents and extracted text."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AnalysisSession" },
+      "description": "User-owned analysis sessions, summaries, graph structures, and grounded chat history."
+    },
+    "/users/{userId}/savedKnowledge/{itemId}": {
+      "schema": { "$ref": "#/entities/SavedKnowledgeItem" },
+      "description": "User-owned saved knowledge items (summaries, concepts, notes, flashcards, passages)."
+    }
+  }
+}
